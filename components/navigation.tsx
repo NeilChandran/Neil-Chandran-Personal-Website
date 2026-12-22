@@ -1,5 +1,7 @@
-import Link from "next/link"
-import { ThemeToggle } from "@/components/theme-toggle"
+"use client"
+
+import { usePathname } from "next/navigation"
+import { TabLink } from "@/components/tabs"
 
 const LINKS = [
   ["/", "Home"],
@@ -8,20 +10,18 @@ const LINKS = [
   ["/hobbies", "Hobbies"],
 ] as const
 
-/** Top bar for the inner pages; the landing page carries its own links. */
-export function Navigation() {
+/** Links for the inner pages; the landing page carries its own. */
+export function Navigation({ at }: { at?: string }) {
+  const current = usePathname()
+  const pathname = at ?? current
+  if (pathname === "/") return null
   return (
-    <nav className="py-6">
-      <div className="max-w-2xl mx-auto px-6 flex items-center justify-between">
-        <div className="flex items-center gap-6">
-          {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} className="text-foreground/70 hover:text-foreground text-sm">
-              {label}
-            </Link>
-          ))}
-        </div>
-        <ThemeToggle className="p-2 rounded-full border border-border hover:bg-muted" />
-      </div>
+    <nav className="home__tabs">
+      {LINKS.map(([href, label]) => (
+        <TabLink key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+          {label}
+        </TabLink>
+      ))}
     </nav>
   )
 }

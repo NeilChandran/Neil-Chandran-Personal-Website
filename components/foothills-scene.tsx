@@ -11,9 +11,11 @@ const MAX_FPS = 40
 const PAINT_MS = 5400
 const GROW_START_MS = 4500
 const GROW_MS = 2000
+/** Finished stills kept for pages already seen, so returning is instant. */
+const KEEP_STILLS = 6
 
 /**
- * The landing page's landscape: a painted still for day and one for night
+ * The site's landscape: a painted still for day and one for night
  * (same strokes, different light) under a canvas for grass, flowers and sky
  * life. On load it forms stroke by stroke. The page's text decides where the horizon sits, so words always land
  * on open sky. Clicking the meadow plants poppies.
@@ -43,15 +45,68 @@ export function FoothillsScene({ contentId }: { contentId: string }) {
     let last = 0
     let reveal: Reveal | null = null
     /** Time spent forming; counts only frames that were actually shown. */
-    let formed = still ? Infinity : 0
+    let formed = still || html.classList.contains("scene-formed") ? Infinity : 0
+    const stills: { night: boolean; w: number; h: number; horizon: number; canvas: HTMLCanvasElement }[] = []
     let visible = true
     let resizeTimer: ReturnType<typeof setTimeout> | undefined
+    let warmTimer: ReturnType<typeof setTimeout> | undefined
 
     const fit = (canvas: HTMLCanvasElement, w: number, h: number, maxScale: number) => {
       const dpr = Math.min(window.devicePixelRatio || 1, maxScale)
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
       canvas.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+
+    const markFormed = () => {
+      root.dataset.formed = "true"
+      try {
+        sessionStorage.setItem("scene-formed", "1")
+      } catch {
+        // Storage blocked: it simply forms again next time.
+      }
+    }
+
+    /** The finished picture for a world, from the cache when it's there. */
+    const stillFor = (at: World, night: boolean) => {
+      // Measured heights can be a pixel off; that's still the same picture.
+      const close = (a: number, b: number) => Math.abs(a - b) <= 2
+      const found = stills.findIndex((k) => k.night === night && k.w === at.w && close(k.h, at.h) && close(k.horizon, at.horizon))
+      const [kept] = found < 0 ? [] : stills.splice(found, 1)
+      const canvas = kept?.canvas ?? document.createElement("canvas")
+      if (!kept) {
+        fit(canvas, at.w, at.h, 2)
+        const ctx = canvas.getContext("2d")
+        if (ctx) paintLandscape(ctx, at, night ? NIGHT : DAY)
+      }
+      // Most recently used last, so the stalest is dropped first.
+      stills.push(kept ?? { night, w: at.w, h: at.h, horizon: at.horizon, canvas })
+      if (stills.length > KEEP_STILLS) stills.shift()
+      return canvas
+    }
+
+    /** Paint the other tabs' views while nothing else is going on. */
+    const warm = () => {
+      clearTimeout(warmTimer)
+      if (!world || formed < PAINT_MS + GROW_MS) {
+        warmTimer = setTimeout(warm, 600)
+        return
+      }
+      const night = isNight()
+      const { w, h } = world
+      const top = content.getBoundingClientRect().top - root.getBoundingClientRect().top
+      const around = (content.parentElement?.offsetHeight ?? h) - content.offsetHeight
+      const queue = [...document.querySelectorAll<HTMLElement>("[data-measure]")].map((el) => {
+        const tall = el.getBoundingClientRect().height
+        return makeWorld(w, Math.max(window.innerHeight, Math.round(tall + around)), window.innerHeight, top + tall)
+      })
+      const next = () => {
+        const at = queue.shift()
+        if (disposed || !at || world?.w !== w || isNight() !== night) return
+        stillFor(at, night)
+        warmTimer = setTimeout(next, 60)
+      }
+      next()
     }
 
     const paintCurrent = () => {
@@ -66,8 +121,8 @@ export function FoothillsScene({ contentId }: { contentId: string }) {
       if (formed === 0) {
         reveal = new Reveal(ctx, world, layers(world, palette), canvas.width / world.w)
       } else {
-        paintLandscape(ctx, world, palette)
-        root.dataset.formed = "true"
+        ctx.drawImage(stillFor(world, key === "night"), 0, 0, world.w, world.h)
+        markFormed()
       }
       painted[key] = true
     }
@@ -81,12 +136,13 @@ export function FoothillsScene({ contentId }: { contentId: string }) {
         last = now
         if (reveal) {
           reveal.advance(formed / PAINT_MS)
-          if (formed >= GROW_START_MS) root.dataset.formed = "true"
+          if (formed >= GROW_START_MS) {
+            if (!root.dataset.formed) markFormed()
+          }
           if (formed >= PAINT_MS) {
             reveal = null
-            const canvas = isNight() ? nightRef.current : dayRef.current
-            const ctx = canvas?.getContext("2d")
-            if (world && ctx) paintLandscape(ctx, world, isNight() ? NIGHT : DAY)
+            const ctx = (isNight() ? nightRef : dayRef).current?.getContext("2d")
+            if (world && ctx) ctx.drawImage(stillFor(world, isNight()), 0, 0, world.w, world.h)
           }
         }
         drawLife(now)
@@ -103,6 +159,7 @@ export function FoothillsScene({ contentId }: { contentId: string }) {
       const contentBottom = content.getBoundingClientRect().bottom - root.getBoundingClientRect().top
       const next = makeWorld(w, h, window.innerHeight, contentBottom)
       if (world && world.w === w && world.h === h && Math.abs(world.horizon - next.horizon) < 4) return
+      const resized = world?.w !== w
       // A layout or theme change mid-way skips to the finished picture.
       if (world) formed = Infinity
       world = next
@@ -112,6 +169,7 @@ export function FoothillsScene({ contentId }: { contentId: string }) {
       life = new Life(world, markPath)
       drawLife(performance.now())
       root.dataset.ready = "true"
+      if (resized) warm()
       run()
     }
 
@@ -134,7 +192,10 @@ export function FoothillsScene({ contentId }: { contentId: string }) {
     }
     const onResize = () => {
       clearTimeout(resizeTimer)
-      resizeTimer = setTimeout(build, 140)
+      // A new page only changes the height. Resize observers run before the
+      // browser paints, so redrawing here means the swap is never seen.
+      if (world && world.w === root.clientWidth) build()
+      else resizeTimer = setTimeout(build, 140)
     }
 
     const theme = new MutationObserver(() => {
@@ -144,6 +205,7 @@ export function FoothillsScene({ contentId }: { contentId: string }) {
       }
       paintCurrent()
       drawLife(performance.now())
+      warm()
     })
     const sizes = new ResizeObserver(onResize)
     const seen = new IntersectionObserver(([entry]) => {
@@ -172,6 +234,7 @@ export function FoothillsScene({ contentId }: { contentId: string }) {
       disposed = true
       cancelAnimationFrame(raf)
       clearTimeout(resizeTimer)
+      clearTimeout(warmTimer)
       theme.disconnect()
       sizes.disconnect()
       seen.disconnect()

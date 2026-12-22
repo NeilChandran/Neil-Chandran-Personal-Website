@@ -2,21 +2,34 @@
 
 import { Moon, Sun } from "lucide-react"
 import { useEffect, useState } from "react"
+import { rememberChoice, shouldBeNight } from "@/lib/palo-alto-time"
 
+/** Follows Palo Alto's day and night; a click overrides it until the next change. */
 export function ThemeToggle({ className }: { className?: string }) {
   const [isDark, setIsDark] = useState<boolean | null>(null)
 
-  useEffect(() => setIsDark(document.documentElement.classList.contains("dark")), [])
+  const apply = (night: boolean) => {
+    document.documentElement.classList.toggle("dark", night)
+    setIsDark(night)
+  }
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"))
+    const check = () => {
+      const night = shouldBeNight(new Date())
+      if (night !== document.documentElement.classList.contains("dark")) apply(night)
+    }
+    const timer = setInterval(check, 5000)
+    document.addEventListener("visibilitychange", check)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener("visibilitychange", check)
+    }
+  }, [])
 
   const toggle = () => {
-    const next = !isDark
-    document.documentElement.classList.toggle("dark", next)
-    try {
-      localStorage.setItem("theme", next ? "dark" : "light")
-    } catch {
-      // Private browsing: the theme still changes for this visit.
-    }
-    setIsDark(next)
+    rememberChoice(!isDark, new Date())
+    apply(!isDark)
   }
 
   const Icon = isDark ? Sun : Moon

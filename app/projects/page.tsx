@@ -1,4 +1,3 @@
-import { Navigation } from "@/components/navigation"
 import { ExternalLink } from "lucide-react"
 
 const projects = [
@@ -38,66 +37,63 @@ const projects = [
 
 export default function ProjectsPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
-      <main className="max-w-2xl mx-auto px-6 py-8">
-        <h1 className="text-3xl font-serif font-bold mb-8">Projects</h1>
+    <>
+      <h1 className="home__title mb-7">Projects</h1>
 
-        <div className="relative">
-          {/* Timeline line */}
-          <div className="absolute left-[72px] top-0 bottom-0 w-px bg-border" />
+      <div className="relative">
+        {/* Timeline line */}
+        <div className="absolute left-[72px] top-0 bottom-0 w-px bg-border" />
 
-          <div className="space-y-6">
-            {projects.map((project, index) => (
-              <div key={index} className="flex items-start gap-6">
-                {/* Year */}
-                <div className="w-[60px] text-sm text-muted-foreground font-mono text-right shrink-0">
-                  {project.timeline.split(" - ")[0]}
-                </div>
+        <div className="space-y-6">
+          {projects.map((project, index) => (
+            <div key={index} className="flex items-start gap-6">
+              {/* Year */}
+              <div className="w-[60px] text-sm text-muted-foreground font-mono text-right shrink-0">
+                {project.timeline.split(" - ")[0]}
+              </div>
 
-                {/* Timeline dot */}
-                <div className="relative shrink-0">
-                  <div className="w-3 h-3 rounded-full bg-accent-color border-2 border-background ring-2 ring-border" />
-                </div>
+              {/* Timeline dot */}
+              <div className="relative shrink-0">
+                <div className="w-3 h-3 rounded-full bg-accent-color border-2 border-background ring-2 ring-border" />
+              </div>
 
-                {/* Content */}
-                <div className="pb-2 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-semibold text-foreground">{project.title}</h3>
-                      {project.badge && (
-                        <span className="inline-block px-2 py-0.5 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded-full mt-1">
-                          {project.badge}
-                        </span>
-                      )}
-                    </div>
-                    {project.link && (
-                      <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-muted-foreground hover:text-foreground shrink-0"
-                        aria-label="External link"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
+              {/* Content */}
+              <div className="pb-2 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-semibold text-foreground">{project.title}</h3>
+                    {project.badge && (
+                      <span className="inline-block px-2 py-0.5 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded-full mt-1">
+                        {project.badge}
+                      </span>
                     )}
                   </div>
-                  <p className="text-sm text-muted-foreground mt-1">{project.description}</p>
-                  <div className="flex flex-wrap gap-x-2 mt-1">
-                    {project.tags.map((tag, idx) => (
-                      <span key={tag} className="text-xs font-semibold text-red-500">
-                        {tag}{idx < project.tags.length - 1 && " •"}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="text-xs text-muted-foreground/60 mt-1">{project.timeline}</p>
+                  {project.link && (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-muted-foreground hover:text-foreground shrink-0"
+                      aria-label="External link"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
                 </div>
+                <p className="text-sm text-muted-foreground mt-1">{project.description}</p>
+                <div className="flex flex-wrap gap-x-2 mt-1">
+                  {project.tags.map((tag, idx) => (
+                    <span key={tag} className="text-xs font-semibold text-[color:var(--accent)]">
+                      {tag}{idx < project.tags.length - 1 && " •"}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">{project.timeline}</p>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   )
 }

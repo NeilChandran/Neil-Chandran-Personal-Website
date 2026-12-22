@@ -2,6 +2,8 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Geist, Geist_Mono, Libre_Baskerville } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { LandscapeShell } from "@/components/landscape-shell"
+import { themeBootScript } from "@/lib/palo-alto-time"
 import "./globals.css"
 
 const _geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
@@ -28,19 +30,12 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  // Day unless the visitor chose night.
-                  document.documentElement.classList.toggle('dark', localStorage.getItem('theme') === 'dark');
-                } catch (e) {}
-              })();
-            `,
+            __html: themeBootScript,
           }}
         />
       </head>
       <body className={`${libreBaskerville.variable} font-sans antialiased`}>
-        {children}
+        <LandscapeShell>{children}</LandscapeShell>
         <Analytics />
       </body>
     </html>

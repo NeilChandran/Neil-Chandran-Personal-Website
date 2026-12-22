@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import { ChevronDown, Linkedin, Github } from "lucide-react"
-import Link from "next/link"
+import { TabLink } from "@/components/tabs"
 import { OrgLink } from "@/components/org-link"
+import { PaloAltoClock } from "@/components/palo-alto-clock"
 import { HedwigMark } from "@/components/hedwig-mark"
 
 export function HomeContent() {
@@ -13,8 +14,8 @@ export function HomeContent() {
   const linkClass = "home__link"
 
   return (
-    <div id="home-content" className="home__content">
-      <h1>Neil Chandran</h1>
+    <div className="home__content">
+      <h1 className="home__title mb-3.5">Neil Chandran</h1>
 
       <p>
         I study <strong>Computer Science</strong> and <strong>Mathematics</strong> at{" "}
@@ -109,6 +110,10 @@ export function HomeContent() {
       </div>
 
       <p>
+        I&apos;m based in Palo Alto, California, where it&apos;s currently <PaloAltoClock />.
+      </p>
+
+      <p>
         Reach out:{" "}
         <a href="mailto:neilchandran@stanford.edu" className={linkClass}>
           neilchandran@stanford.edu
@@ -118,9 +123,9 @@ export function HomeContent() {
 
       <div className="home__nav">
         <nav className="flex gap-5">
-          <Link href="/projects">Projects</Link>
-          <Link href="/research">Research</Link>
-          <Link href="/hobbies">Hobbies</Link>
+          <TabLink href="/projects">Projects</TabLink>
+          <TabLink href="/research">Research</TabLink>
+          <TabLink href="/hobbies">Hobbies</TabLink>
         </nav>
         <div className="flex items-center gap-4">
           <a

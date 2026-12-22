@@ -1,4 +1,3 @@
-import { Navigation } from "@/components/navigation"
 import { Card } from "@/components/ui/card"
 
 const experiences = [
@@ -38,36 +37,34 @@ const experiences = [
 
 export default function WorkPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
-      <main className="max-w-4xl mx-auto px-6 py-12">
-        <h1 className="text-4xl md:text-5xl font-bold mb-3 text-balance">Work Experience</h1>
-        <p className="text-lg text-muted-foreground mb-12 text-pretty">
-          Professional experiences and internships throughout my journey.
-        </p>
+    <>
+      <h1 className="home__title mb-7">Work Experience</h1>
 
-        <div className="space-y-6">
-          {experiences.map((exp, index) => (
-            <Card key={index} className="p-6 hover:border-primary/50 transition-colors">
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <h3 className="text-xl font-bold mb-1">{exp.title}</h3>
-                  <p className="text-primary font-medium">{exp.company}</p>
-                </div>
-                <span className="text-sm text-muted-foreground whitespace-nowrap ml-4">{exp.period}</span>
+      <p className="text-lg text-muted-foreground mb-8 text-pretty">
+        Professional experiences and internships throughout my journey.
+      </p>
+
+      <div className="space-y-6">
+        {experiences.map((exp, index) => (
+          <Card key={index} className="p-6 hover:border-primary/50 transition-colors">
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <h3 className="text-xl font-bold mb-1">{exp.title}</h3>
+                <p className="text-primary font-medium">{exp.company}</p>
               </div>
-              <p className="text-muted-foreground mb-4">{exp.description}</p>
-              <div className="flex flex-wrap gap-2">
-                {exp.tags.map((tag) => (
-                  <span key={tag} className="px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </Card>
-          ))}
-        </div>
-      </main>
-    </div>
+              <span className="text-sm text-muted-foreground whitespace-nowrap ml-4">{exp.period}</span>
+            </div>
+            <p className="text-muted-foreground mb-4">{exp.description}</p>
+            <div className="flex flex-wrap gap-2">
+              {exp.tags.map((tag) => (
+                <span key={tag} className="px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </Card>
+        ))}
+      </div>
+    </>
   )
 }

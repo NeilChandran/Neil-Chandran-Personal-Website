@@ -161,12 +161,15 @@
   mask: url("/hedwig-h.svg") center / contain no-repeat;
 }
 
-/* Landing page: the view from the Dish trail. The text sits on open sky and
+/* Every page: the view from the Dish trail. The text sits on open sky and
    the landscape begins beneath it (see lib/foothills). */
 .home {
   --ink: #1b2430;
   --ink-soft: #3c4753;
-  --accent: #b23c12;
+  --accent: #a3340c;
+  --foreground: var(--ink);
+  --muted-foreground: var(--ink-soft);
+  --border: color-mix(in srgb, var(--ink) 32%, transparent);
   position: relative;
   min-height: 100svh;
   overflow: hidden;
@@ -195,6 +198,19 @@
   transition: opacity 0.9s ease;
 }
 
+/* Already watched it form this visit: show it at once, over matching colours. */
+.scene-formed .foothills {
+  transition: none;
+}
+
+.scene-formed .home {
+  background: linear-gradient(180deg, #a9cfe6 0%, #dcebec 34%, #ffdba6 62%, #a3a047 80%, #4f7038 100%);
+}
+
+.scene-formed.dark .home {
+  background: linear-gradient(180deg, #0c1434 0%, #1e2c5c 34%, #54508a 62%, #2f4a62 80%, #132a3c 100%);
+}
+
 .foothills[data-ready] {
   opacity: 1;
 }
@@ -213,7 +229,15 @@
   position: relative;
   max-width: 41.5rem;
   margin: 0 auto;
-  padding: clamp(2.5rem, 7.5svh, 4.75rem) 1.5rem max(46svh, 22rem);
+  padding: clamp(2.5rem, 7.5svh, 4.75rem) 1.5rem max(41svh, 21rem);
+}
+
+.home__measure {
+  position: absolute;
+  inset: 0 1.5rem auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .home__content {
@@ -221,8 +245,7 @@
   line-height: 1.6;
 }
 
-.home__content h1 {
-  margin-bottom: 0.85rem;
+.home__title {
   font-family: var(--font-serif), Georgia, serif;
   font-size: 1.95rem;
   line-height: 1.2;
@@ -245,9 +268,22 @@
 
 .home__link:hover,
 .home__nav a:hover,
+.home__tabs a:hover,
 .home__more button:hover {
   color: var(--accent);
   text-decoration-color: currentColor;
+}
+
+.home__tabs {
+  display: flex;
+  gap: 1.25rem;
+  margin-bottom: 1.6rem;
+  padding-right: 3rem;
+  font-size: 0.97rem;
+}
+
+.home__tabs a[aria-current] {
+  font-weight: 600;
 }
 
 .home__more button {
