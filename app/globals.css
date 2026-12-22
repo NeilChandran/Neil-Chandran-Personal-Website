@@ -148,88 +148,10 @@
 .hedwig-wordmark {
   font-family: "Orev Edge", var(--font-sans), sans-serif;
   /* Orev Edge draws small for its em box; scale it to match the body text. */
-  font-size: 1.45em;
+  font-size: 1.4em;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.02em;
-}
-
-/* Agent buddy beside the name: tilts toward the cursor, floats, flies on click. */
-.agent-buddy {
-  position: relative;
-  z-index: 60;
-  display: inline-block;
-  width: 0.85em;
-  height: 0.85em;
-  perspective: 300px;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-/* Canvas is larger than the button so hops, squashes and spins never clip. */
-.agent-buddy__canvas {
-  position: absolute;
-  left: -60%;
-  top: -60%;
-  width: 220%;
-  height: 220%;
-  pointer-events: none;
-}
-
-.agent-buddy__canvas canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Spinnable 3D Hedwig logo (real WebGL extrusion of the H mark). */
-.h3d {
-  width: 220px;
-  height: 220px;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  /* Hidden during the Gotham flight; fades in when dawn brings the mountains. */
-  opacity: 1;
-  transition: opacity 1.1s ease;
-}
-
-html.hedwig-night .h3d {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.h3d:active {
-  cursor: grabbing;
-}
-
-/* Gotham night while the owl crosses the sky; dawn breaks when it lands. */
-html.hedwig-night {
-  --background: #04080f;
-}
-
-html.hedwig-dawn body,
-html.hedwig-dawn body * {
-  transition: background-color 1.1s ease, color 1.1s ease, border-color 1.1s ease;
-}
-
-/* The agent glows softly against the Gotham night. */
-.hedwig-flyover__agent {
-  filter: drop-shadow(0 0 18px rgba(160, 200, 255, 0.55));
-}
-
-/* ASCII ghost trail layer, under the agent, over the scene. */
-.hedwig-flyover__trail {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 88;
-  pointer-events: none;
 }
 
 /* The proper Hedwig mark, inline with text, in the text color. */
@@ -239,113 +161,174 @@ html.hedwig-dawn body * {
   mask: url("/hedwig-h.svg") center / contain no-repeat;
 }
 
-/* Scene backgrounds: day sky, planet night, and the Gotham flyover night.
-   Layers crossfade as the html theme classes change. */
-.scene {
-  position: fixed;
-  inset: 0;
-  z-index: -10;
-  pointer-events: none;
+/* Landing page: the view from the Dish trail. The text sits on open sky and
+   the landscape begins beneath it (see lib/foothills). */
+.home {
+  --ink: #1b2430;
+  --ink-soft: #3c4753;
+  --accent: #b23c12;
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--ink);
+  /* Blank paper, before the picture forms on it. */
+  background: linear-gradient(180deg, #edf2ef 0%, #fbf3e2 65%, #f3ead2 100%);
 }
 
-.scene__layer {
+.dark .home {
+  --ink: #f6f0e2;
+  --ink-soft: #cfd0de;
+  --accent: #ffb070;
+  background: linear-gradient(180deg, #111a3d 0%, #1c2650 65%, #18224a 100%);
+}
+
+.foothills,
+.foothills canvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.foothills {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.foothills[data-ready] {
+  opacity: 1;
+}
+
+/* Night fades in over day, so the crossfade never shows the page beneath. */
+.foothills__still--night {
   opacity: 0;
   transition: opacity 1.1s ease;
 }
 
-/* Light mode: whitish-blue day sky over soft mountains. */
-.scene__layer--day {
+.dark .foothills__still--night {
   opacity: 1;
-  background: linear-gradient(180deg, #e7f0f8 0%, #f7fafd 52%, #e4edf5 100%);
 }
 
-.scene__mountains {
+.home__main {
+  position: relative;
+  max-width: 41.5rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 7.5svh, 4.75rem) 1.5rem max(46svh, 22rem);
+}
+
+.home__content {
+  font-size: 0.97rem;
+  line-height: 1.6;
+}
+
+.home__content h1 {
+  margin-bottom: 0.85rem;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.95rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.home__content > p,
+.home__more {
+  margin-top: 0.75rem;
+}
+
+.home__link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 28%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.home__link:hover,
+.home__nav a:hover,
+.home__more button:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.home__more button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home__more p {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.home__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.4rem;
+}
+
+.home a:focus-visible,
+.home button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.home__footer {
   position: absolute;
+  inset: auto 0 1.5rem;
+  color: rgba(255, 251, 234, 0.88);
+  text-shadow: 0 0 4px rgba(20, 35, 20, 0.75);
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+
+/* Its light text needs the meadow behind it. */
+.foothills:not([data-formed]) ~ .home__footer {
+  opacity: 0;
+}
+
+.home__visitors {
+  position: absolute;
+  left: 1.5rem;
   bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 30%;
 }
 
-.dark .scene__layer--day {
-  opacity: 0;
+/* Lines up with the text column; moves above the counter when there's no margin. */
+.home__copyright {
+  max-width: 41.5rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
 }
 
-/* Dark mode: night sky with stars and planets. */
-.scene__layer--night {
-  background: linear-gradient(180deg, #020510 0%, #091425 55%, #0c1d2b 100%);
+@media (max-width: 1100px) {
+  .home__copyright {
+    padding-bottom: 2.25rem;
+  }
 }
 
-.dark .scene__layer--night {
-  opacity: 1;
-}
-
-html.hedwig-night .scene__layer--night {
-  opacity: 0;
-}
-
-/* First-open flight: Gotham skyline under a deep night sky. */
-.scene__layer--gotham {
-  background: linear-gradient(180deg, #02050c 0%, #0a1526 62%, #122338 100%);
-}
-
-html.hedwig-night .scene__layer--gotham {
-  opacity: 1;
-}
-
-.scene__stars {
+.home__toggle {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 2px;
-  height: 2px;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
   border-radius: 50%;
-  animation: hedwig-twinkle 1.6s ease-in-out infinite alternate;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
 }
 
-.scene__skyline {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 40%;
+.home__toggle:hover {
+  border-color: var(--ink);
 }
-
-.scene__planet {
-  position: absolute;
-}
-
-@keyframes hedwig-twinkle {
-  from {
-    opacity: 0.7;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Hedwig flyover: the owl drifts ghost-style across the page on first open
-   (flight path driven by JS via the Web Animations API), with a gentle
-   floating bob, then settles onto the inline mark next to "Hedwig". */
-.hedwig-flyover {
-  will-change: transform;
-}
-
-/* Only the wings flap: the body is pixel-identical in every sprite cell,
-   and the whole owl just drifts slowly, decoupled from the wingbeat. */
-.hedwig-flyover__bob {
-  animation: hedwig-float 1.8s ease-in-out infinite alternate;
-}
-
-@keyframes hedwig-float {
-  from {
-    transform: translateY(-0.03em);
-  }
-  to {
-    transform: translateY(0.03em);
-  }
-}
-
-

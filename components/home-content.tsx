@@ -1,35 +1,28 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronUp, ChevronDown, Linkedin, Github } from "lucide-react"
+import { ChevronDown, Linkedin, Github } from "lucide-react"
 import Link from "next/link"
 import { OrgLink } from "@/components/org-link"
 import { HedwigMark } from "@/components/hedwig-mark"
-import { Hedwig3D } from "@/components/hedwig-3d"
-import { AgentBuddy } from "@/components/agent-buddy"
 
 export function HomeContent() {
-  const [isAwardsExpanded, setIsAwardsExpanded] = useState(true)
+  const [isAwardsExpanded, setIsAwardsExpanded] = useState(false)
   const [isFellowshipsExpanded, setIsFellowshipsExpanded] = useState(false)
 
-  const linkClass = "font-medium text-foreground border-b border-dashed border-foreground/40 hover:border-solid hover:border-red-500 pb-[1px]"
+  const linkClass = "home__link"
 
   return (
-    <div className="relative space-y-8 pb-32 max-w-2xl">
-      <Hedwig3D className="absolute -top-12 hidden md:-right-16 md:block lg:-right-36" />
+    <div id="home-content" className="home__content">
+      <h1>Neil Chandran</h1>
 
-      <h1 className="flex items-center gap-3 text-4xl md:text-5xl font-serif font-bold tracking-tight">
-        <AgentBuddy />
-        Neil Chandran
-      </h1>
-
-      <p className="text-lg leading-relaxed">
+      <p>
         I study <strong>Computer Science</strong> and <strong>Mathematics</strong> at{" "}
         <OrgLink href="https://www.stanford.edu/" label="Stanford" />
         .
       </p>
 
-      <p className="text-lg leading-relaxed">
+      <p>
         Currently building{" "}
         <a
           href="https://hedwig-ai.com"
@@ -45,7 +38,7 @@ export function HomeContent() {
         .
       </p>
 
-      <p className="text-lg leading-relaxed">
+      <p>
         Before, I was the youngest intern at{" "}
         <OrgLink href="https://yougov.com/" label="YouGov" />
         , scouted for{" "}
@@ -59,7 +52,7 @@ export function HomeContent() {
         as a Youth Advisor.
       </p>
 
-      <p className="text-lg leading-relaxed">
+      <p>
         I have done AI, government, policy, and tech research at the{" "}
         <OrgLink href="https://www.hoover.org/" label="Hoover Institution" />
         ,{" "}
@@ -76,62 +69,46 @@ export function HomeContent() {
         .
       </p>
 
-      <div className="pt-2">
-        <button
-          onClick={() => setIsAwardsExpanded(!isAwardsExpanded)}
-          className="flex items-center gap-2 text-lg font-semibold"
-        >
-          Awards &amp; Honors
-          {isAwardsExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-        </button>
+      <div className="home__more">
+        <div className="flex gap-6">
+          <button onClick={() => setIsAwardsExpanded(!isAwardsExpanded)} aria-expanded={isAwardsExpanded}>
+            Awards &amp; Honors
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isAwardsExpanded ? "rotate-180" : ""}`} />
+          </button>
+          <button onClick={() => setIsFellowshipsExpanded(!isFellowshipsExpanded)} aria-expanded={isFellowshipsExpanded}>
+            Fellowships
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isFellowshipsExpanded ? "rotate-180" : ""}`} />
+          </button>
+        </div>
 
         {isAwardsExpanded && (
-          <div className="mt-3 pl-4 border-l-2 border-border">
-            <p className="text-base leading-relaxed text-foreground/80">
-              <a
-                href="https://www.coca-colascholarsfoundation.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClass}
-              >
-                Coca-Cola Scholar
-              </a>
-              ,{" "}
-              <a href="https://treehacks.com/" target="_blank" rel="noopener noreferrer" className={linkClass}>
-                TreeHacks 1st Place: Sustainability Track
-              </a>
-              ,{" "}
-              <a href="http://www.usaco.org/" target="_blank" rel="noopener noreferrer" className={linkClass}>
-                USA Computing Olympiad Gold
-              </a>
-              , U.S. Presidential Lifetime Achievement Award, MIT Solve Finalist, U.S. Presidential Scholar Finalist, Hershey Grant Recipient
-            </p>
-          </div>
+          <p>
+            <a href="https://www.coca-colascholarsfoundation.org/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              Coca-Cola Scholar
+            </a>
+            ,{" "}
+            <a href="https://treehacks.com/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              TreeHacks 1st Place: Sustainability Track
+            </a>
+            ,{" "}
+            <a href="http://www.usaco.org/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              USA Computing Olympiad Gold
+            </a>
+            , U.S. Presidential Lifetime Achievement Award, MIT Solve Finalist, U.S. Presidential Scholar Finalist, Hershey Grant Recipient
+          </p>
         )}
-      </div>
-
-      <div>
-        <button
-          onClick={() => setIsFellowshipsExpanded(!isFellowshipsExpanded)}
-          className="flex items-center gap-2 text-lg font-semibold"
-        >
-          Fellowships
-          {isFellowshipsExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-        </button>
 
         {isFellowshipsExpanded && (
-          <div className="mt-3 pl-4 border-l-2 border-border">
-            <p className="text-base leading-relaxed text-foreground/80">
-              <a href="https://www.zfellows.com/" target="_blank" rel="noopener noreferrer" className={linkClass}>
-                Z Fellow
-              </a>
-              , Slavin Fellow, Grata Scholar, Hoover Student Fellow
-            </p>
-          </div>
+          <p>
+            <a href="https://www.zfellows.com/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              Z Fellow
+            </a>
+            , Slavin Fellow, Grata Scholar, Hoover Student Fellow
+          </p>
         )}
       </div>
 
-      <p className="text-lg leading-relaxed">
+      <p>
         Reach out:{" "}
         <a href="mailto:neilchandran@stanford.edu" className={linkClass}>
           neilchandran@stanford.edu
@@ -139,56 +116,41 @@ export function HomeContent() {
         .
       </p>
 
-      <div className="flex items-center gap-4 text-base pt-4">
-        <Link href="/projects" className={linkClass}>
-          Projects
-        </Link>
-        <span className="text-foreground/30">|</span>
-        <Link href="/research" className={linkClass}>
-          Research
-        </Link>
-        <span className="text-foreground/30">|</span>
-        <Link href="/hobbies" className={linkClass}>
-          Hobbies
-        </Link>
+      <div className="home__nav">
+        <nav className="flex gap-5">
+          <Link href="/projects">Projects</Link>
+          <Link href="/research">Research</Link>
+          <Link href="/hobbies">Hobbies</Link>
+        </nav>
+        <div className="flex items-center gap-4">
+          <a
+            href="https://x.com/Ne1lChandran"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="X (Twitter)"
+          >
+            <svg className="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+          </a>
+          <a
+            href="https://www.linkedin.com/in/neil-chandran-02aa69167/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+          >
+            <Linkedin className="w-[18px] h-[18px]" />
+          </a>
+          <a
+            href="https://github.com/NeilChandran"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+          >
+            <Github className="w-[18px] h-[18px]" />
+          </a>
+        </div>
       </div>
-
-      <div className="flex items-center gap-5 pt-2">
-        <a
-          href="https://x.com/Ne1lChandran"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-foreground/60 hover:text-foreground"
-          aria-label="X (Twitter)"
-        >
-          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-          </svg>
-        </a>
-        <a
-          href="https://www.linkedin.com/in/neil-chandran-02aa69167/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-foreground/60 hover:text-foreground"
-          aria-label="LinkedIn"
-        >
-          <Linkedin className="w-5 h-5" />
-        </a>
-        <a
-          href="https://github.com/NeilChandran"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-foreground/60 hover:text-foreground"
-          aria-label="GitHub"
-        >
-          <Github className="w-5 h-5" />
-        </a>
-      </div>
-
-      <footer className="pt-12 text-sm text-muted-foreground font-mono">
-        &copy; 2026 Neil Chandran.<br />
-        All rights reserved.
-      </footer>
     </div>
   )
 }

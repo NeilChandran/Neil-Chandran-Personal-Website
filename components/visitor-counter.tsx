@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 
-export function VisitorCounter() {
+export function VisitorCounter({ className }: { className?: string }) {
   const [count, setCount] = useState<number | null>(null)
 
   useEffect(() => {
@@ -22,8 +22,8 @@ export function VisitorCounter() {
   if (count === null) return null
 
   return (
-    <div className="fixed bottom-6 left-6 text-sm text-foreground/60 font-mono">
+    <span className={className}>
       visitors: {count.toString().padStart(6, "0")}
-    </div>
+    </span>
   )
 }

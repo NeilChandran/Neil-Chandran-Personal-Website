@@ -10,7 +10,7 @@ export function OrgLink({ href, label, className }: OrgLinkProps) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`font-medium text-foreground border-b border-dashed border-foreground/40 hover:border-solid hover:border-red-500 pb-[1px] ${className ?? ""}`}
+      className={`home__link ${className ?? ""}`}
     >
       {label}
     </a>
